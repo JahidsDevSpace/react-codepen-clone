@@ -21,7 +21,7 @@ const Editor = (props) => {
       className={`group flex flex-col p-2 bg-[hsl(225,6%,25%)] overflow-hidden min-w-0 ${
         open
           ? "grow basis-0"
-          : "w-28 grow-0 shrink-0 [&_.CodeMirror-scroll]:absolute! [&_.CodeMirror-scroll]:overflow-hidden!"
+          : "w-30 grow-0 shrink-0 [&_.CodeMirror-scroll]:absolute! [&_.CodeMirror-scroll]:overflow-hidden!"
       }`}
     >
       <div className="flex justify-between items-center gap-2 py-2 pr-2 pl-4 text-white bg-[hsl(225,6%,13%)]  rounded-t-lg overflow-hidden">

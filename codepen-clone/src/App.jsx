@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import Editor from "./components/Editor";
+import useLocalStorage from "./hooks/useLocalStorage";
 
 function App() {
-  const [html, setHtml] = useState("");
-  const [css, setCss] = useState("");
-  const [js, setJs] = useState("");
-  const [srcDoc, setSrcDoc] = useState("");
+  const [html, setHtml] = useLocalStorage('html',"");
+  const [css, setCss] = useLocalStorage('css',"");
+  const [js, setJs] = useLocalStorage('js',"");
+  const [srcDoc, setSrcDoc] = useState('');
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -43,7 +44,7 @@ function App() {
           onChange={setJs}
         />
       </div>
-      <div className="flex h-[50vh]">
+      <div className="flex h-[50vh] border-t border-slate-700">
         <iframe
           srcDoc={srcDoc}
           title="output"
@@ -51,7 +52,6 @@ function App() {
           frameborder="0"
           height="100%"
           width="100%"
-          className="bg-green-300"
         />
       </div>
     </>
