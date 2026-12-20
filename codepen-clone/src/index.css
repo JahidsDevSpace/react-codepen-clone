@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+body {
+  margin: 0;
+}
+
+.CodeMirror {
+  height: 100% !important;
+}
