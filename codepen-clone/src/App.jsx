@@ -1,20 +1,47 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Editor from "./components/Editor";
 import useLocalStorage from "./hooks/useLocalStorage";
+
+const bridge = `<script>
+    parent.postMessage({ type: "clear" }, "*");
+    const format = (v) => {
+      if (typeof v === "string") return v;
+      if (v instanceof Error) return v.message;
+      try { return JSON.stringify(v) ?? String(v); } catch { return String(v); }
+    };
+    const send = (type, args) =>
+      parent.postMessage({ type, text: args.map(format).join(" ") }, "*");
+    ["log", "warn", "error"].forEach((type) => {
+      console[type] = (...args) => send(type, args);
+    });
+    window.onerror = (message) => send("error", [message]);
+  <\/script>`;
 
 function App() {
   const [html, setHtml] = useLocalStorage('html',"");
   const [css, setCss] = useLocalStorage('css',"");
   const [js, setJs] = useLocalStorage('js',"");
   const [srcDoc, setSrcDoc] = useState('');
+  const [logs, setLogs] = useState([]);
+  const iframeRef = useRef(null);
+
+  useEffect(() => {
+    const onMessage = (e) => {
+      if (e.source !== iframeRef.current?.contentWindow) return;
+      if (e.data.type === "clear") setLogs([]);
+      else setLogs((prev) => [...prev, e.data]);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
+      const safeJs = js.replace(/<\/script/gi, "<\\/script");
       setSrcDoc(`
         <html>
-          <body>${html}</body>
-          <style>${css}</style>
-          <script>${js}</script>
+          <head>${bridge}<style>body { color: white }</style><style>${css}</style></head>
+          <body>${html}<script>${safeJs}</script></body>
         </html>
       `);
     }, 250);
@@ -24,7 +51,7 @@ function App() {
 
   return (
     <>
-      <div className="flex flex-1 h-[50vh] bg-[hsl(225,6%,25%)]">
+      <div className="flex h-[50vh] bg-[hsl(225,6%,25%)]">
         <Editor
           language="xml"
           displayName="HTML"
@@ -44,15 +71,32 @@ function App() {
           onChange={setJs}
         />
       </div>
-      <div className="flex h-[50vh] border-t border-slate-700">
+
+      <div className="flex h-[50vh] gap-4 pb-0.5 px-2 bg-[hsl(225,6%,25%)]">
         <iframe
+          ref={iframeRef}
           srcDoc={srcDoc}
           title="output"
           sandbox="allow-scripts"
-          frameborder="0"
-          height="100%"
-          width="100%"
+          className="flex-1 min-w-0 h-full rounded-lg bg-[#202525]"
         />
+        <div className="w-1/3 overflow-auto bg-[hsl(225,6%,13%)] p-2 font-mono text-sm text-white rounded-lg">
+          <p className="text-slate-400 mb-2">Console</p>
+          {logs.map((log, i) => (
+            <p
+              key={i}
+              className={
+                log.type === "error"
+                  ? "text-red-400"
+                  : log.type === "warn"
+                    ? "text-yellow-300"
+                    : "text-white"
+              }
+            >
+              {log.text}
+            </p>
+          ))}
+        </div>
       </div>
     </>
   );

@@ -7,3 +7,8 @@ body {
 .CodeMirror {
   height: 100% !important;
 }
+
+.CodeMirror-vscrollbar,
+.CodeMirror-hscrollbar {
+  color-scheme: dark;
+}
