@@ -81,7 +81,16 @@ function App() {
           className="flex-1 min-w-0 h-full rounded-lg bg-[#202525]"
         />
         <div className="w-1/3 overflow-auto bg-[hsl(225,6%,13%)] p-2 font-mono text-sm text-white rounded-lg">
-          <p className="text-slate-400 mb-2">Console</p>
+          <div className="flex items-center justify-between mb-2 text-slate-400">
+            <span>Console</span>
+            <button
+              type="button"
+              onClick={() => setLogs([])}
+              className="cursor-pointer rounded border px-2 text-xs hover:text-white"
+            >
+              Clear
+            </button>
+          </div>
           {logs.map((log, i) => (
             <p
               key={i}
