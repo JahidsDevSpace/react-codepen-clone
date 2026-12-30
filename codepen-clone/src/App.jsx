@@ -28,8 +28,14 @@ function App() {
   useEffect(() => {
     const onMessage = (e) => {
       if (e.source !== iframeRef.current?.contentWindow) return;
-      if (e.data.type === "clear") setLogs([]);
-      else setLogs((prev) => [...prev, e.data]);
+      const { type, text } = e.data ?? {};
+      if (type === "clear") setLogs([]);
+      else if (
+        ["log", "warn", "error"].includes(type) &&
+        typeof text === "string"
+      ) {
+        setLogs((prev) => [...prev, { type, text }]);
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -51,7 +57,7 @@ function App() {
 
   return (
     <>
-      <div className="flex h-[50vh] bg-[hsl(225,6%,25%)]">
+      <div className="flex flex-col md:flex-row md:h-[50vh] bg-[hsl(225,6%,25%)]">
         <Editor
           language="xml"
           displayName="HTML"
@@ -72,15 +78,15 @@ function App() {
         />
       </div>
 
-      <div className="flex h-[50vh] gap-4 pb-0.5 px-2 bg-[hsl(225,6%,25%)]">
+      <div className="flex flex-col md:flex-row md:h-[50vh] gap-4 px-2 pb-2 bg-[hsl(225,6%,25%)]">
         <iframe
           ref={iframeRef}
           srcDoc={srcDoc}
           title="output"
           sandbox="allow-scripts"
-          className="flex-1 min-w-0 h-full rounded-lg bg-[#202525]"
+          className="h-80 md:h-full md:flex-1 min-w-0 rounded-lg bg-[#202525]"
         />
-        <div className="w-1/3 overflow-auto bg-[hsl(225,6%,13%)] p-2 font-mono text-sm text-white rounded-lg">
+        <div className="h-48 md:h-auto w-full md:w-1/3 shrink-0 overflow-auto bg-[hsl(225,6%,13%)] p-2 font-mono text-sm text-white rounded-lg">
           <div className="flex items-center justify-between mb-2 text-slate-400">
             <span>Console</span>
             <button

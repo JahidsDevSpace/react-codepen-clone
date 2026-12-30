@@ -6,7 +6,7 @@ import "codemirror/mode/css/css";
 import "codemirror/mode/javascript/javascript";
 import { Controlled as ControlledEditor } from "react-codemirror2";
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
-import {faCompressAlt, faExpandAlt} from '@fortawesome/free-solid-svg-icons'
+import {faCompressAlt, faExpandAlt} from '@fortawesome/free-solid-svg-icons';
 
 const Editor = (props) => {
   const { language, displayName, value, onChange } = props;
@@ -18,10 +18,10 @@ const Editor = (props) => {
 
   return (
     <div
-      className={`group flex flex-col p-2 bg-[hsl(225,6%,25%)] overflow-hidden min-w-0 ${
+      className={`flex flex-col p-2 bg-[hsl(225,6%,25%)] overflow-hidden min-w-0 shrink-0 md:shrink ${
         open
-          ? "grow basis-0"
-          : "w-30 grow-0 shrink-0 [&_.CodeMirror-scroll]:absolute! [&_.CodeMirror-scroll]:overflow-hidden!"
+          ? "h-64 md:h-auto md:grow md:basis-0"
+          : "max-md:[&_.react-codemirror2]:hidden md:w-30 md:grow-0 md:shrink-0 md:[&_.CodeMirror-scroll]:absolute! md:[&_.CodeMirror-scroll]:overflow-hidden!"
       }`}
     >
       <div className="flex justify-between items-center gap-2 py-2 pr-2 pl-4 text-white bg-[hsl(225,6%,13%)]  rounded-t-lg overflow-hidden">
